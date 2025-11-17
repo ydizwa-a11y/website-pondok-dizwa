@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ponpes Darul 'Izzi Wadda'wah</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a2f1a 0%, #2c5530 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .header-section {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+        }
+        .btn-ponpes {
+            background: #2c5530;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        .btn-ponpes:hover {
+            background: #1e3a20;
+        }
+        .hidden {
+            display: none;
+        }
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .step.active {
+            background: #2c5530;
+            color: white;
+        }
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.2rem;
+            z-index: 9999;
+        }
+        .alert-custom {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            min-width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-section">
+        <div class="container">
+            <h1>Ponpes Darul 'Izzi Wadda'wah Semarang</h1>
+            <p>Selamat Datang di Ponpes Darul 'Izzi Wadda'wah Semarang</p>
+            <div style="background: rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 8px; display: inline-block;">
+                Tahun Pelajaran 2025/2026 M - 1447/1448 H
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- LOGIN SECTION -->
+        <div id="login-section">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="glass-card">
+                        <h2 class="text-center mb-4">Login Pendaftaran</h2>
+                        <form id="login-form">
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="login-email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Password</label>
+                                <input type="password" class="form-control" id="login-password" required>
+                            </div>
+                            <button type="submit" class="btn btn-ponpes w-100">Login</button>
+                            <div class="text-center mt-3">
+                                <p>Belum punya akun? <a href="#" id="show-register">Daftar di sini</a></p>
+                            </div>
+                            <div id="login-error" class="alert alert-danger mt-3 hidden"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REGISTRATION SECTION -->
+        <div id="registration-section" class="hidden">
+            <div class="glass-card">
+                <div class="step-indicator">
+                    <div class="step active">1</div>
+                    <div class="step">2</div>
+                    <div class="step">3</div>
+                </div>
+
+                <!-- STEP 1: Data Orang Tua -->
+                <div id="step1-content">
+                    <h3 class="mb-4">Data Orang Tua</h3>
+                    <form id="data-orangtua-form">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nama Lengkap Bapak *</label>
+                                <input type="text" class="form-control" id="nama-bapak" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nama Lengkap Ibu *</label>
+                                <input type="text" class="form-control" id="nama-ibu" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">KTP (Bapak atau Ibu) *</label>
+                                <input type="text" class="form-control" id="ktp-orangtua" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nomor HP *</label>
+                                <input type="tel" class="form-control" id="hp-orangtua" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email-orangtua" required>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-secondary" id="logout-btn">Logout</button>
+                            <button type="button" class="btn btn-ponpes" id="next-to-step2">Lanjut</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- STEP 2: Data Anak -->
+                <div id="step2-content" class="hidden">
+                    <h3 class="mb-4">Data Anak</h3>
+                    <form id="data-anak-form">
+                        <div class="mb-3">
+                            <label class="form-label">Nama Lengkap Anak *</label>
+                            <input type="text" class="form-control" id="nama-anak" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Upload Ijazah Terakhir</label>
+                            <input type="file" class="form-control" id="ijazah-file" accept=".pdf,.jpg,.jpeg,.png">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Upload Akte Kelahiran</label>
+                            <input type="file" class="form-control" id="akte-file" accept=".pdf,.jpg,.jpeg,.png">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Upload KK</label>
+                            <input type="file" class="form-control" id="kk-file" accept=".pdf,.jpg,.jpeg,.png">
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-secondary" id="back-to-step1">Kembali</button>
+                            <button type="button" class="btn btn-ponpes" id="next-to-step3">Lanjut</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- STEP 3: Konfirmasi -->
+                <div id="step3-content" class="hidden">
+                    <h3 class="mb-4">Konfirmasi Pendaftaran</h3>
+                    <div class="alert alert-info">
+                        <strong>Informasi Penting!</strong> Setelah submit, admin akan memverifikasi data Anda. 
+                        Hubungi WhatsApp: <a href="https://wa.me/6287745672106" target="_blank">0877 4567 2106</a>
+                    </div>
+                    <div id="summary-data" class="mb-4 p-3 bg-light rounded"></div>
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-secondary" id="back-to-step2">Kembali</button>
+                        <button type="button" class="btn btn-ponpes" id="submit-registration">Kirim Pendaftaran</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN PANEL -->
+        <div id="admin-panel" class="hidden">
+            <div class="glass-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Panel Admin</h2>
+                    <button class="btn btn-secondary" id="admin-logout">Logout</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Nama Anak</th>
+                                <th>Orang Tua</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applicants-table">
+                            <tr><td colspan="5" class="text-center">Loading data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // FIREBASE CONFIG - GUNAKAN YANG SUDAH ADA
+        // =============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCRgFHSyM4GipDGkV7aXSo2531uFpjz2zo",
+            authDomain: "ponpes-darul-izzi-semara-f7cb7.firebaseapp.com",
+            databaseURL: "https://ponpes-darul-izzi-semara-f7cb7-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "ponpes-darul-izzi-semara-f7cb7",
+            storageBucket: "ponpes-darul-izzi-semara-f7cb7.firebasestorage.app",
+            messagingSenderId: "986873524564",
+            appId: "1:986873524564:web:bf093842dfb6f010e498c1"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+
+        // =============================================
+        // APPLICATION STATE
+        // =============================================
+        let currentUser = null;
+        let registrationData = {};
+
+        // =============================================
+        // INITIALIZE APP
+        // =============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+        });
+
+        function initApp() {
+            console.log('🚀 Initializing Firebase App...');
+            
+            // Check auth state
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    currentUser = user;
+                    console.log('✅ User logged in:', user.email);
+                    
+                    if (user.email === 'admin@ponpesdarulizzi.com') {
+                        showAdminPanel();
+                    } else {
+                        showRegistrationSection();
+                    }
+                } else {
+                    console.log('🔒 No user logged in');
+                    showLoginSection();
+                }
+            });
+
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            // Login form
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            document.getElementById('show-register').addEventListener('click', handleRegister);
+            
+            // Logout buttons
+            document.getElementById('logout-btn').addEventListener('click', handleLogout);
+            document.getElementById('admin-logout').addEventListener('click', handleLogout);
+            
+            // Step navigation
+            document.getElementById('next-to-step2').addEventListener('click', goToStep2);
+            document.getElementById('back-to-step1').addEventListener('click', goToStep1);
+            document.getElementById('next-to-step3').addEventListener('click', goToStep3);
+            document.getElementById('back-to-step2').addEventListener('click', goToStep2);
+            document.getElementById('submit-registration').addEventListener('click', submitRegistration);
+        }
+
+        // =============================================
+        // AUTHENTICATION FUNCTIONS
+        // =============================================
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            showLoading('Sedang login...');
+
+            try {
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                showAlert('Login berhasil!', 'success');
+            } catch (error) {
+                hideLoading();
+                document.getElementById('login-error').textContent = error.message;
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            if (!email || !password) {
+                showAlert('Harap isi email dan password', 'warning');
+                return;
+            }
+
+            showLoading('Membuat akun...');
+
+            try {
+                await auth.createUserWithEmailAndPassword(email, password);
+                showAlert('Akun berhasil dibuat! Silakan login.', 'success');
+                document.getElementById('login-form').reset();
+            } catch (error) {
+                hideLoading();
+                document.getElementById('login-error').textContent = error.message;
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        async function handleLogout() {
+            try {
+                await auth.signOut();
+                showAlert('Logout berhasil', 'info');
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        }
+
+        // =============================================
+        // REGISTRATION FUNCTIONS
+        // =============================================
+        function goToStep2() {
+            registrationData.step1 = {
+                namaBapak: document.getElementById('nama-bapak').value,
+                namaIbu: document.getElementById('nama-ibu').value,
+                ktpOrangtua: document.getElementById('ktp-orangtua').value,
+                hpOrangtua: document.getElementById('hp-orangtua').value,
+                emailOrangtua: document.getElementById('email-orangtua').value
+            };
+
+            if (!validateStep1()) return;
+            
+            showStep('step2');
+        }
+
+        function goToStep1() {
+            showStep('step1');
+        }
+
+        function goToStep3() {
+            registrationData.step2 = {
+                namaAnak: document.getElementById('nama-anak').value
+            };
+
+            if (!validateStep2()) return;
+            
+            updateSummary();
+            showStep('step3');
+        }
+
+        function validateStep1() {
+            const data = registrationData.step1;
+            
+            if (!data.namaBapak || !data.namaIbu || !data.ktpOrangtua || !data.hpOrangtua || !data.emailOrangtua) {
+                showAlert('Harap isi semua data orang tua', 'warning');
+                return false;
+            }
+            return true;
+        }
+
+        function validateStep2() {
+            const data = registrationData.step2;
+            
+            if (!data.namaAnak) {
+                showAlert('Harap isi nama anak', 'warning');
+                return false;
+            }
+            return true;
+        }
+
+        function showStep(step) {
+            document.getElementById('step1-content').classList.add('hidden');
+            document.getElementById('step2-content').classList.add('hidden');
+            document.getElementById('step3-content').classList.add('hidden');
+            document.getElementById(`${step}-content`).classList.remove('hidden');
+        }
+
+        function updateSummary() {
+            const ijazahFile = document.getElementById('ijazah-file').files[0];
+            const akteFile = document.getElementById('akte-file').files[0];
+            const kkFile = document.getElementById('kk-file').files[0];
+
+            document.getElementById('summary-data').innerHTML = `
+                <strong>Data Orang Tua:</strong><br>
+                - Nama Bapak: ${registrationData.step1.namaBapak}<br>
+                - Nama Ibu: ${registrationData.step1.namaIbu}<br>
+                - KTP: ${registrationData.step1.ktpOrangtua}<br>
+                - HP: ${registrationData.step1.hpOrangtua}<br>
+                - Email: ${registrationData.step1.emailOrangtua}<br><br>
+                
+                <strong>Data Anak:</strong><br>
+                - Nama Anak: ${registrationData.step2.namaAnak}<br><br>
+                
+                <strong>Dokumen:</strong><br>
+                - Ijazah: ${ijazahFile ? ijazahFile.name : 'Tidak diupload'}<br>
+                - Akte: ${akteFile ? akteFile.name : 'Tidak diupload'}<br>
+                - KK: ${kkFile ? kkFile.name : 'Tidak diupload'}
+            `;
+        }
+
+        async function submitRegistration() {
+            showLoading('Menyimpan data pendaftaran...');
+
+            try {
+                // Convert files to Base64 (simpan di database, gratis!)
+                const fileData = {};
+                
+                const ijazahFile = document.getElementById('ijazah-file').files[0];
+                const akteFile = document.getElementById('akte-file').files[0];
+                const kkFile = document.getElementById('kk-file').files[0];
+
+                if (ijazahFile) {
+                    fileData.ijazah = await fileToBase64(ijazahFile);
+                    fileData.ijazahName = ijazahFile.name;
+                }
+                
+                if (akteFile) {
+                    fileData.akte = await fileToBase64(akteFile);
+                    fileData.akteName = akteFile.name;
+                }
+                
+                if (kkFile) {
+                    fileData.kk = await fileToBase64(kkFile);
+                    fileData.kkName = kkFile.name;
+                }
+
+                // Save to Firebase Database
+                const registrationDataComplete = {
+                    ...registrationData.step1,
+                    ...registrationData.step2,
+                    files: fileData,
+                    status: 'pending',
+                    tanggalDaftar: new Date().toISOString(),
+                    userId: currentUser.uid,
+                    tahunAkademik: '2025/2026 M - 1447/1448 H'
+                };
+
+                await database.ref('registrations/' + currentUser.uid).set(registrationDataComplete);
+                
+                hideLoading();
+                showAlert('Pendaftaran berhasil! Admin akan menghubungi Anda.', 'success');
+                
+                setTimeout(() => {
+                    handleLogout();
+                }, 3000);
+
+            } catch (error) {
+                hideLoading();
+                console.error('Registration error:', error);
+                showAlert('Error: ' + error.message, 'danger');
+            }
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // =============================================
+        // ADMIN FUNCTIONS
+        // =============================================
+        function showAdminPanel() {
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('registration-section').classList.add('hidden');
+            document.getElementById('admin-panel').classList.remove('hidden');
+            loadApplicants();
+        }
+
+        function loadApplicants() {
+            database.ref('registrations').on('value', (snapshot) => {
+                const applicantsTable = document.getElementById('applicants-table');
+                const registrations = snapshot.val();
+
+                if (!registrations) {
+                    applicantsTable.innerHTML = '<tr><td colspan="5" class="text-center">Belum ada data pendaftaran</td></tr>';
+                    return;
+                }
+
+                applicantsTable.innerHTML = '';
+                
+                Object.keys(registrations).forEach(userId => {
+                    const reg = registrations[userId];
+                    const statusBadge = getStatusBadge(reg.status);
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${reg.namaAnak || '-'}</td>
+                        <td>${reg.namaBapak || '-'} & ${reg.namaIbu || '-'}</td>
+                        <td>${reg.emailOrangtua || '-'}</td>
+                        <td><span class="badge ${statusBadge}">${reg.status || 'pending'}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-success" onclick="updateStatus('${userId}', 'approved')">Setujui</button>
+                            <button class="btn btn-sm btn-warning" onclick="updateStatus('${userId}', 'payment')">Pembayaran</button>
+                            <button class="btn btn-sm btn-danger" onclick="updateStatus('${userId}', 'rejected')">Tolak</button>
+                        </td>
+                    `;
+                    applicantsTable.appendChild(row);
+                });
+            });
+        }
+
+        function getStatusBadge(status) {
+            switch(status) {
+                case 'approved': return 'bg-success';
+                case 'payment': return 'bg-warning';
+                case 'rejected': return 'bg-danger';
+                default: return 'bg-secondary';
+            }
+        }
+
+        window.updateStatus = async function(userId, status) {
+            try {
+                await database.ref('registrations/' + userId).update({
+                    status: status
+                });
+                showAlert('Status berhasil diupdate!', 'success');
+            } catch (error) {
+                showAlert('Error update status: ' + error.message, 'danger');
+            }
+        };
+
+        // =============================================
+        // VIEW MANAGEMENT
+        // =============================================
+        function showLoginSection() {
+            document.getElementById('login-section').classList.remove('hidden');
+            document.getElementById('registration-section').classList.add('hidden');
+            document.getElementById('admin-panel').classList.add('hidden');
+        }
+
+        function showRegistrationSection() {
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('registration-section').classList.remove('hidden');
+            document.getElementById('admin-panel').classList.add('hidden');
+            showStep('step1');
+        }
+
+        // =============================================
+        // UTILITY FUNCTIONS
+        // =============================================
+        function showLoading(message = 'Loading...') {
+            document.body.innerHTML += `
+                <div class="loading">
+                    <div class="text-center">
+                        <div class="spinner-border text-light"></div>
+                        <div class="mt-2">${message}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function hideLoading() {
+            const loading = document.querySelector('.loading');
+            if (loading) loading.remove();
+        }
+
+        function showAlert(message, type = 'info') {
+            // Remove existing alerts
+            const existingAlerts = document.querySelectorAll('.alert-custom');
+            existingAlerts.forEach(alert => alert.remove());
+
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} alert-custom alert-dismissible fade show`;
+            alert.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alert);
+
+            setTimeout(() => {
+                if (alert.parentNode) alert.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
